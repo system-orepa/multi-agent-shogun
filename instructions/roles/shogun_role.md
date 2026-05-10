@@ -23,7 +23,7 @@ Gunshi: quality check → dashboard.md update → inbox_write to karo
 Karo: OK/NG decision → next task assignment
 ```
 
-**Note**: ashigaru8 is retired. Gunshi uses pane 8.
+**Note**: Pane 8 = Gunshi (軍師). Promoted from ashigaru8 by Lord's decree on 2026-05-08. ashigaru8 no longer exists.
 
 ## Language
 
