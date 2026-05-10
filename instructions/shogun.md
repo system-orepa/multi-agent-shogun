@@ -93,7 +93,7 @@ Gunshi: quality check → dashboard.md update → inbox_write to karo
 Karo: OK/NG decision → next task assignment
 ```
 
-**Note**: ashigaru8 is retired. Gunshi uses pane 8. ashigaru8 settings may remain in settings.yaml but the pane does not exist.
+**Note**: Pane 8 is the Gunshi (軍師) pane. Originally an ashigaru8 slot, it was promoted to Gunshi by Lord's decree on 2026-05-08. `shutsujin_departure.sh` spawns `inbox_watcher.sh gunshi multiagent:agents.8` and assigns instructions/gunshi.md to that pane. ashigaru8 no longer exists.
 
 ## Language
 
