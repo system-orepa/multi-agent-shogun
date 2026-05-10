@@ -1,6 +1,6 @@
 # 🏯 戦況ダッシ��ボード
 
-最終更新: 2026-04-30 12:04 (subtask_094a)
+最終更新: 2026-05-10 10:15 (cmd_104 完了 — 全AC PASS、31/31テスト GREEN)
 
 ---
 
@@ -9,20 +9,46 @@
 | 項目 | 値 |
 |------|-----|
 | 今日のFrog | _（未設定）_ |
-| ストリーク | 🔥 3日目 (最長: 3日) |
-| 今日の完了 | 1/1（cmd_093 完了） |
+| ストリーク | 🔥 1日目 (最長: 3日) |
+| 今日の完了 | 1/1（cmd_104 PASS） |
 
 ---
 
 ## 🚨 要対応
 
-### ✅ 全PR陥落 — Engineering PR-A/B/C/D 全 main merge 完了 (2026-04-30)
+### ✅ ~~INFRA障害: 軍師 inbox_watcher 不在~~ → **解消** (軍師着手・完了確認 17:50)
+- 軍師 subtask_102r_a 完了 (9成果物刷新、17:50 JST)
+- watcher 不在問題は将軍の手動介入で解消した模様
+
+---
+
+### 🆕 cmd_102 — Evidence 証憑アップロード必要 (殿アクション)
+evidenceBlockers 6件 + failedReports 4件は全て **HUMAN_ACTION_REQUIRED**:
+- **HEALTH_CHECKUP** (staffId 147/143): 健康診断個人票（参考様式第１－３号）のアップロード
+- **HEALTH_CHECKUP_SUPPLEMENT** (staffId 147/143): 受診者申告書（参考様式第１－３号別紙）のアップロード
+- **ACCOMMODATION_PASS_CERTIFICATE** (staffId 147/143): 宿泊分野技能試験合格証明書のアップロード
+- 現在は全て FORBIDDEN_SUBSTITUTE (kind=other) で代替書類が登録済み → 正規書類への差替えが必要
+- FORM_1_3/FORM_1_3_BESSHI の failedReports 4件は evidence 解消で自動解消の見込み
+- **コード修正では解消不可。殿による UI upload が唯一の解消手段。**
+
+### 🆕 cmd_102 — PR #26 照合完了 HOLD
+- PR #26 = system-orepa/NinO-Admin-monorepo layout-only fix (MATCHED_LAYOUT_PR)
+- OPEN / MERGEABLE / CI GREEN (reconciliation-guard + frontend-tests SUCCESS)
+- b-system #26 との混同リスクは解消 (別リポジトリの無関係 PR)
+- **merge は殿判断待ち。layout-only merge ≠ submission-ready**
+
+### ✅ 全PR陥落 — Engineering PR-A/B/C/D/E 全 main merge 完了 (2026-04-30)
 - PR-A (#21) ✅ merged (commit 1d8a875)
 - PR-B (#22) ✅ merged (commit 800f9e0)
-- PR-C (#23) ✅ merged (commit 63b2e567, 2026-04-30 09:38 JST)
-- **PR-D (#24) ✅ merged (commit d3e57278, 2026-04-30 11:55 JST)**
-- **⚠️ Engineering PR 完了 ≠ submit_ready=true** — 殿手作業・Ops残作業が残存 (下記参照)
-- F-093-005 (manifest API pdfValidationErrors 空固定) は PR-E スコープへ送り (non-blocking)
+- PR-C (#23) ✅ merged (commit 63b2e567)
+- PR-D (#24) ✅ merged (commit d3e57278)
+- **PR-E (#25) ✅ merged (commit 862d7766, 2026-04-30 17:35 JST)**
+- **Engineering Final Gate = PASS** — main HEAD 862d776 で BE 65 + FE 25 = 90テスト全GREEN
+- **⚠️ Engineering 完了 ≠ submit_ready=true** — 殿手作業9件が残存 (下記参照)
+
+### ✅ ~~G-010 human_review_checklist.md ファイル不在~~ → **解決済み** (cmd_098 subtask_098a commit c08ae65)
+- ✅ テンプレート新規作成済み (135行、署名欄+行政書士確認欄付き)
+- 残: 殿+担当署名 → commit が必要
 
 ### ✅ ~~nino.company テーブルが空~~ → **解決済み** (cmd_074 完了 19:48)
 - ✅ 殿がcompanyデータ投入→exportPack成功→PDF全差込OK→QA再判定完了
@@ -32,29 +58,34 @@
 - ✅ TB-005-V2: CLOSED (将軍代行、person_document id=159 DELETE)
 - **Engineering残課題ゼロ**
 
-### submit_ready=true への残課題 (殿管理のみ)
-| 項目 | 種別 | 担当 |
+### 殿の作業順 (submit_ready=true への道筋、cmd_098 verdict)
+| Step | 作業 | 前提 |
 |---|---|---|
-| G-006: form_1_25 項目3/5 殿手書き | 殿管理 | 殿+行政書士 |
-| G-010: human_review_checklist.md 署名 | 殿管理 | 殿 |
+| 1 | G-006 / HR-5 / HR-6: 殿+行政書士で手書き完成 | 公式Word(入管提供) + form_1_25 jrxml出力PDF入手 |
+| 2 | HR-1-SUPPORT: 委託証憑3点 原本準備 | オフライン準備 |
+| 3 | Evidence 3件 UI upload (FORM_1_3 / FORM_1_3_BESSHI / ACCOMMODATION_SKILL_PASS_CERTIFICATE) | BE起動 (local 127.0.0.1:5433)、evidence_upload_execution_board.md 手順参照 |
+| 4 | G-010: human_review_checklist.md 殿+担当署名 → commit | テンプレート作成済み (c08ae65) |
+| 5 | exportPack strict mode 再実行 → 7軸全GREEN確認 | final_strict_export_verification_plan.md Step 4+5 参照 |
+| 6 | 殿最終承認 → submit_ready=true 設定 → 入管提出 | Step 1-5 全完了 |
 
-### 殿管理 WAITING_ON_LORD 3件
-| ID | 内容 | 状態 |
-|---|---|---|
-| HR-5-MANUAL | 宿泊分野協議会誓約書（殿・行政書士手書き作成） | WAITING_ON_LORD |
-| HR-6-MANUAL | form_1_25 公式Word手書き記入（アプリ生成版もPhase Cで実装予定） | WAITING_ON_LORD |
-| HR-1-SUPPORT | 委託証憑3点 殿側オフライン準備中 | WAITING_ON_LORD_PREPARED_OFFLINE |
+**Cron Recovery (層別・submit_ready非依存)**
+| Step | 作業 |
+|---|---|
+| P1 | 殿 primary Claude セッションで CronCreate(recurring=true, cron='7 * * * *', durable=true) |
+| P2 | 20:07/21:07/22:07 JST 発火観測 |
+| P3 | 中長期 fix (systemd timer/crontab) を別 cmd で起案 |
 
 ### ✅ ~~cmd_079 実ZIP未配置~~ → **解決済み** (殿が 2026-04-28 09:18 に配置)
 - ✅ 殿が `workflow_5_pack (11).zip` (43MB) を `docs/specs/specs/ssw-coe-export/` に配置
 - cmd_080 で v3 成果物との機械照合を実施中
 
-### 🆕 スキル候補 4件 (殿承認待ち)
+### 🆕 スキル候補 6件 (殿承認待ち)
 - **fixture_correlation_id_hard_pin** (軍師 cmd_079c): ZIPフィクスチャのcorrelationId/SHA-256をhard-pin
 - **manifest_normalized_set_comparison** (軍師 cmd_081b): manifest形状のregressionテストをSet集合比較で実装、i18n耐性
 - **pii_fixture_evaluation_matrix** (軍師 cmd_083b): テストfixture内の個人情報含有評価を11カテゴリで実施するマトリクス手法
 - **ci_log_zip_extraction_pattern** (軍師 cmd_084b): gh run view --logが空を返す環境でAPI zip経由でCI log抽出するパターン
-- **殿承認後にスキル設計doc作成**
+- **jrxml_detail_band_background_duplicate_check** (軍師+足軽7 cmd_103): detailバンド重複背景画像の検出・削除。17国テンプレートで同一パターン発生
+- **殿承認後にスキル設計doc作成** (計6件)
 
 ### 殿指示確認済み
 - **期限撤廃**: 「翌朝に拘らなくてよいから不具合の内容に改修せよ」— 品質優先
@@ -65,22 +96,194 @@
 
 ## 📋 進行中cmd
 
-### cmd_094: Post-PR-D Integration / submit_ready final gate prep — 着手 12:00
+### cmd_104: COE PDF Visual Perfection — ✅ 完了 10:15 🎉 全AC PASS (31/31 GREEN, regression-test-first完遂)
 
-**目標**: PR #24 merged 後の統合確認。main CI guard検証 + Ops残作業一覧 + PR-E候補整理 + 最終export検証手順定義。submit_ready=true は本cmdで設定禁止。
-**spec**: cmd直接指示 (shogun_to_karo.yaml cmd_094)
-**PR**: PR-A (#21) ✅ / PR-B (#22) ✅ / PR-C (#23) ✅ / PR-D (#24) ✅ merged → 全PR陥落
+**目標**: 実 ZIP 再生成後の COE 4 PDF を目視合格品質に到達させる (cmd_103 false success 是正)
+**Spec**: `docs/specs/coe_pdf_visual_perfection_cmd104.md`
+**ブランチ**: feat/cmd-104-coe-pdf-visual-perfection (5 commits: aa7641a→bc1cea8→ae4e40e→e7debee→e701c7a)
+**戦訓**: テスト緑 ≠ 実 PDF 品質合格。regression-test-first で真の欠陥検出を保証。
+**PR #27**: ⚠️ Visual QA FAILED 訂正注釈追記済 (merged 状態維持、fix-forward)
+**殿判断待ち**: branch merge + 実データ再エクスポート検証
 
-| タスク | 担当 | Bloom | ETA | 状態 |
-|---|---|---|---|---|
-| subtask_094a: Dashboard更新 + Ops-Checklist | 足軽5 (Opus) | L3 | 25min | 🔄 作業中 (12:04〜) |
-| subtask_094b: Final-Gate CI検証 + PR-E候補 + Verification Plan + Verdict | 軍師 (Opus) | L5 | 40min | ⏳ blocked (094a完了後) |
+| タスク | 担当 | 状態 |
+|---|---|---|
+| subtask_104a: Lead 1 Scope/PR | 家老 | ✅ 完了 (PR #27 訂正注釈) |
+| subtask_104b: Lead 2+3 PDFBox座標テスト+before PNG | 軍師 | ✅ 完了 (aa7641a) 14テスト中2 FAIL=期待通り |
+| subtask_104c: Lead 4 FORM_6_3 field binding+family切替 | 足軽6 | ✅ 完了 (bc1cea8) 8ページ修正+U-family抑制 |
+| subtask_104d: Lead 5 FORM_1_4 パラメータ分離+radio | 足軽7 | ✅ 完了 (ae4e40e) パラメータ分離+radio修正 |
+| subtask_104e: Lead 6 FORM_1_5 MM x除去+page2品質 | 足軽5 | ✅ 完了 (e7debee) floating var修正+page2品質確保 |
+| subtask_104f: Lead 2 Phase 2 Visual QA | 軍師 | ✅ 完了 10:15 (e701c7a) 31/31 GREEN + P_NAME overlap修正 |
 
-**ETA**: 13:00 (楽観 12:40 / 標準 13:00 / 悲観 13:30)
+**修正サマリ**:
+- FORM_6_3: field binding 座標修正 + null/zero guard + P_TEMPLATE_FAMILY pages 3-8 U-family 抑制 + P_NAME overlap revert (y=178→192)
+- FORM_1_4: comparatorMonthly/Hourly firstNonNull() 削除 + F14_comparator_gender 新規 + Parameter1 tristate + 所属機関名修正
+- FORM_1_5 MM: page 1 blank zone 移動 + page 2 ヘッダー直下移動 + stray x = ISA 公式コンテンツ確認
+- regression-test-first: CoeVisualCoordinateTest 2 FAIL → 0 FAIL 完遂
+
+---
+
+### cmd_103: COE PDF Current-Data Perfection — ✅ 完了 15:45 🎉 全 AC 達成 (軍師独立 QA PASS) ⚠️ false success (cmd_104 で是正中)
+
+**目標**: COE 関連 4 PDF (FORM_6_3/1_4/1_5/1_2) を現在 DB データのみで完璧化
+**Spec**: `docs/specs/specs/ssw-coe-export/coe_pdf_current_data_perfect.md`
+**ブランチ**: feat/cmd-103-coe-pdf-perfection (6 commits, main 未 merge)
+**QA**: qa_report.md — Overall Verdict PASS, LeakGate 8/8 GREEN, AC1 軍師独立検証 PASS
+
+| タスク | 担当 | 状態 |
+|---|---|---|
+| subtask_103a: Lead 1+4 Domain Java | 足軽5 | ✅ 完了 11:42 (7f43eb6) |
+| subtask_103b: Lead 2a JRXML 6_3+1_4 | 足軽6 | ✅ 完了 11:45 (d935e79) |
+| subtask_103c: Lead 2b JRXML 1_5+1_2 | 足軽7 | ✅ 完了 12:05 (69250e0) |
+| subtask_103d: Lead 3 PDF QA+LeakGate | 軍師 | ✅ 完了 14:08 (6c17fc2) |
+| subtask_103e: FORM_6_3 TemplateFamily fix | 足軽6 | ✅ 完了 15:05 (dfc1438) |
+| subtask_103f: 103e 独立 QA (AC1 最終検証) | 軍師 | ✅ 完了 15:45 (0a6041a) |
+
+**修正サマリ**:
+- FORM_6_3: テンプレートファミリー条件付きレンダリング + field binding 修正 (patternExpression 除去 + null guard)
+- FORM_1_4: radio/丸囲み排他制御 + comparator/報酬 null guard (0円表示解消)
+- FORM_1_5: 17国テンプレートの重複背景画像削除 (top-margin leak + 空白ページ根本解消)
+- FORM_1_2: COE ZIP 除外ゲート + P_BUREAU_NAME null guard
+- ACTION_SHEET: PDF品質エラー vs 不足データを別カテゴリ分離
+- スキル候補: jrxml-detail-band-background-duplicate-check (軍師+足軽7号)
+- **殿判断待ち**: branch merge + BE 起動実データ検証
+
+---
+
+### cmd_102_revised: Blocker 完全分解 + 殿アクション可能化 — ✅ 完了 5/7 18:00
+
+9成果物刷新 + Claude Review 全9チェック PASS。Final Verdict=BLOCKED。殿判断待ち。
 
 ---
 
 ## ✅ 完了cmd（本日）
+
+### cmd_101_revised_v2: 8 PDF 完璧化 — 完了 19:45 🎉 STRICT_PASS
+
+**目標**: partial_pack (3).zip 内 8 PDF (FORM_1_2/1_4/1_5/6_3 × 2 staff) 完璧化確認
+**PR**: [#26](https://github.com/system-orepa/NinO-Admin-monorepo/pull/26) (feat/cmd-100-layout-only-fix → main)
+**ZIP**: partial_pack (3).zip (SHA b04572cb..., canonical)
+**Verdict**: STRICT_PASS — 8 PDF 全件 layout 欠陥なし、JRXML修正不要
+
+| タスク | 担当 | 状態 |
+|---|---|---|
+| subtask_101a: CI-Layout + Form15-Truth | 足軽7 | ✅ 完了 (1b76ddf) |
+| subtask_101rv2_lead5: 8 PDF Audit + QA + drafts | 軍師 | ✅ 完了 19:45 (6b15cab, STRICT_PASS) |
+
+**FORM_1_4 size 変化**: root cause 確定 — export date font subset 差分 (DL-005)、無害
+**成果物**: blockers.md / decision_log.md / qa_report.md / artifact_inventory.md + 28 PNG
+**既知制限**: FORM_1_5 p2 本文欠落 (content-template asset issue, スコープ外)
+**殿判断待ち**: PR #26 merge 判断 (LAYOUT_FIX_MERGE_READY=true)
+
+### cmd_101_revised: Revised Residual Layout Fix — 完了 16:30 (superseded by v2)
+
+**Verdict**: STRICT_PASS → v2 で再確認済み (DL-006: 旧 zip 対象のため無効化→v2 で再 STRICT_PASS)
+
+### cmd_100: Layout-only PDF Render Fix — 完了 17:54 🎉 LAYOUT_FIX_MERGE_READY=true
+
+**目標**: FORM_1_5 (本文重なり+2頁白紙) / FORM_6_3 (値位置ずれ) を Layout-only で修正
+**PR**: [#26](https://github.com/system-orepa/NinO-Admin-monorepo/pull/26) (feat/cmd-100-layout-only-fix → main)
+**Verdict**: ✅ LAYOUT_FIX_MERGE_READY=true
+
+| タスク | 担当 | 状態 |
+|---|---|---|
+| subtask_100a: Layout-Audit | 足軽5 | ✅ 完了 11:27 (28 PNG, audit doc) |
+| subtask_100b: Form15+Bekki63 Fix | 足軽7 | ✅ 完了 16:27 (JRXML 4ファイル修正, 6テスト全GREEN) |
+| subtask_100c: QA+Scope-Guard | 軍師 | ✅ 完了 18:00 (QC-PASS, scope_guard PASS, PR#26) |
+
+**修正内容**: MM/1-5_01.jrxml (名前y座標修正) + MM/1-5_02.jrxml (署名位置修正) + 6-3_06.jrxml (p5名前欄幅修正) + 6-3_07.jrxml (p6雇用主欄クリア)
+**既知制限**: FORM_1_5 MM p2テンプレート画像に本文欠落 (JRXML修正の限界、テンプレート資産修正が必要)
+**殿判断待ち**: PR#26 merge判断 + after render確認 (BE起動後)
+
+### cmd_099: Submit-ready Execution Support — 完了 20:01 🎉 7/7 Decision Pack整備完了
+
+**目標**: 殿が直ちに動けるDecision Pack整備。Artifact-Path + Evidence画面操作手順 + Manual-Taskチェックリスト + strict export runbook + cron followup + Decision Pack。
+**実績**: ✅ **6成果物完成+QC PASS。submit_ready_READY=false (6大ステップ残)。殿の実行順をnext_decision_pack.mdに1枚整理。cmd_098成果物のgit状態確認 (3件commit済/3件untracked)。殿判断待ち。**
+
+| タスク | 担当 | Bloom | ETA | 状態 |
+|---|---|---|---|---|
+| subtask_099a: Lead 1+2+3 (Artifact-Path + Evidence-Upload + Manual-Task) | 足軽5 (Opus) | L3 | 60min | ✅ 完了 19:57 (3ファイル新規) |
+| subtask_099b: Lead 4+5+6 (Final-Strict-Export Runbook + Cron-Recovery + Decision-Pack) | 軍師 (Opus) | L5 | 60min | ✅ 完了 20:05 (3ファイル新規 + verdict + 099a QC PASS) |
+
+**成果物 (6ファイル)**: cmd_098_artifact_paths.md / evidence_upload_step_by_step.md / manual_task_execution_checklist.md / final_strict_export_runbook.md / cron_recovery_followup.md / next_decision_pack.md
+**所要時間**: 11min (19:50→20:01。2サブタスク並列)
+
+### cmd_098: Cron Recovery + Submit-ready Execution Board — 完了 19:30 🎉 6/6 本日全cmd完了
+
+**目標**: 9連続cron失火ops incident記録 + submit_readyブロッカー実行ボード化 + Evidence作業表 + Human-Reviewテンプレート + strict export手順更新 + スキル候補棚卸し。
+**実績**: ✅ **6成果物完成。submit_ready_READY=false (殿手作業5件+Evidence 3件)。G-010 human_review_checklist.mdテンプレート作成済み (c08ae65)。殿の作業順6 Step + Cron層別P1-P3を整理。殿判断待ち。**
+
+| タスク | 担当 | Bloom | ETA | 状態 |
+|---|---|---|---|---|
+| subtask_098a: Lead 2+3+4 (Submit-Ready-Board + Evidence-Ops + Human-Review) | 足軽5 (Opus) | L3 | 60min | ✅ 完了 19:35 (commit c08ae65, 3ファイル) |
+| subtask_098b: Lead 1+5+6 (Cron-Recovery + Final-Strict-Export + Skill-Candidate) | 軍師 (Opus) | L5 | 60min | ✅ 完了 19:45 (3ファイル + verdict) |
+
+**成果物 (6ファイル)**: submit_ready_remaining_tasks.md / evidence_upload_execution_board.md / human_review_checklist.md / cron_recovery_status.md / final_strict_export_verification_plan.md / skill_candidate_priority.md
+**所要時間**: 11min (19:19→19:30。2サブタスク並列)
+
+### cmd_097: Post-PR-E Integration / Cron Recovery / Submit-ready Path — 完了 17:56 🎉 Engineering PASS
+
+**目標**: PR #25 merged後の main検証 + cron recovery + submit-ready残ブロッカー整理 + 最終export手順 + スキル候補棚卸し。
+**実績**: ✅ **Engineering Final Gate PASS。main 862d776 で90テスト全GREEN。submit_ready_READY=false (殿手作業5件+Evidence upload 3件+G-010ファイル不在)。5成果物作成。スキル候補6件棚卸し。殿判断待ちに復帰。**
+
+| タスク | 担当 | Bloom | ETA | 状態 |
+|---|---|---|---|---|
+| subtask_097a: Lead 2+3 (Cron-Recovery + Submit-Ready-Path) | 足軽5 (Opus) | L3 | 45min | ✅ 完了 18:05 (commit beaf3d3, cron ops note追記+submit_ready_remaining_tasks.md) |
+| subtask_097b: Lead 1+4+5 (Main-Verification + Final-Export-Plan + Skill-Candidate) | 軍師 (Opus) | L5 | 60min | ✅ 完了 17:56 (3 docs作成, 65 BE + 25 FE = 90テスト GREEN) |
+
+**成果物 (5ファイル)**: main_verification_report.md / final_strict_export_verification_plan.md / skill_candidate_priority.md / submit_ready_remaining_tasks.md / cron_health_ops_note.md追記
+**所要時間**: 16min (17:40→17:56。2サブタスク並列)
+**新規発見**: G-010 human_review_checklist.md ファイル不在 → 🚨要対応に追加
+
+### cmd_096: PR-E Pre-Merge Final Patch — 完了 16:48 🎉 PR_E_MERGE_READY=true (confirmed)
+
+**目標**: PR #25 補追コミット。Strict-Mode 409強制 + FE sticky汎用化 + Action-Sheet humanize + CI FE組込 + Cron Ops note。
+**実績**: ✅ **PR_E_MERGE_READY=true。BE 65 + FE 25 = 90テスト全GREEN (SKIPPED=0)。CI SUCCESS (run 25153489620)。F-096-001~005 全件PASS。Scope guard PASS。submit_ready_READY=false。殿判断待ちに復帰。**
+
+| タスク | 担当 | Bloom | ETA | 状態 |
+|---|---|---|---|---|
+| subtask_096a: Lead 1+3 BE統合 (Strict-Mode 409 + Action-Sheet humanize) | 足軽7 (Opus) | L4 | 75min | ✅ 完了 16:24 (commit 6cef522) |
+| subtask_096b: Lead 2 FE (Frontend-Sticky 汎用化) | 足軽5 (Opus) | L4 | 45min | ✅ 完了 16:07 (commit ec2bfb7) |
+| subtask_096c: Lead 4+5 (CI FE組込 + Cron Ops + QA + MERGE_READY判定) | 軍師 (Opus) | L5 | 60min | ✅ 完了 16:48 (commit a5f3a99) |
+
+**PR #25**: https://github.com/system-orepa/NinO-Admin-monorepo/pull/25 (7 commits, mergeable=CLEAN)
+**所要時間**: 50min (15:58→16:48。BE∥FE並列→QA直列)
+**RACE-001対策**: Lead 1+3 BE統合 (cmd_093/095教訓)
+
+### cmd_095: PR-E: Partial Export and Human-Readable Blocking UX — 完了 15:27 🎉 PR-E_MERGE_READY=true
+
+**目標**: strict/partial export mode分離 + 人間向けエラー応答 + sticky error UI + F-093-005 manifest配線。
+**実績**: ✅ **PR-E_MERGE_READY=true。61テスト全GREEN (新規8+guard53)。CI SUCCESS (run 25150567190)。PR #25 起票。submit_ready_READY=false (殿手作業+evidence upload前提)。殿判断待ちに復帰。**
+
+| タスク | 担当 | Bloom | ETA | 状態 |
+|---|---|---|---|---|
+| subtask_095a: Lead 1+2+4 BE統合 (Export-Mode + Human-Error + Manifest) | 足軽7 (Opus) | L4 | 90min | ✅ 完了 15:01 (commit 20910a6, partial/strict mode+HumanReadableErrorMapper+pdfValidationStatus) |
+| subtask_095b: Lead 3 FE (UI-Sticky Error Panel) | 足軽5 (Opus) | L4 | 45min | ✅ 完了 14:35 (commit f1d7773, BlockingEvidenceErrorPanel+4 FE tests) |
+| subtask_095c: Lead 5 QA-Regression + PR起票 + 判定 | 軍師 (Opus) | L5 | 45min | ✅ 完了 15:25 (commit 3076b7f+7e0755d, 8テスト追加, PR #25, CI 61/61 GREEN) |
+
+**PR #25**: https://github.com/system-orepa/NinO-Admin-monorepo/pull/25 (4 commits: 20910a6+f1d7773+3076b7f+7e0755d)
+**CI**: ✅ SUCCESS (run 25150567190, 61 tests GREEN, 5m39s, SKIPPED=0)
+**所要時間**: 79min (14:08→15:27。3サブタスク、BE∥FE並列→QA直列)
+**RACE-001対策**: Lead 1/2/4 BE統合 (manifest DTO競合回避)
+**新規ファイル**: HumanReadableBlockingErrorDto.java / HumanReadableErrorMapper.java / BlockingEvidenceErrorPanel.jsx / WorkflowReportControllerPartialExportTest.java
+**submit_ready_READY**: false — 殿管理5件 + evidence upload 3件 + PR #25 merge が前提
+
+### cmd_094: Post-PR-D Integration / submit_ready final gate prep — 完了 12:33 🎉 Engineering Final Gate PASS
+
+**目標**: PR-A/B/C/D main統合後の最終確認。CI guard検証 + Ops残作業一覧 + PR-E候補整理 + 最終export検証手順定義。
+**実績**: ✅ **Engineering Final Gate PASS (53テスト全GREEN on main d3e5727)。submit_ready_READY=false (殿手作業5件+evidence upload 3件が未完了)。3成果物docs作成。PR-E候補4件整理。殿判断待ちに復帰。**
+
+| タスク | 担当 | Bloom | ETA | 状態 |
+|---|---|---|---|---|
+| subtask_094a: Dashboard更新 + Ops-Checklist | 足軽5 (Opus) | L3 | 25min | ✅ 完了 12:13 (commit 6ba7f71, dashboard+ops_remaining_tasks.md) |
+| subtask_094b: Final-Gate CI検証 + PR-E候補 + Verification Plan + Verdict | 軍師 (Opus) | L5 | 40min | ✅ 完了 12:38 (commit 5cba82e, 3 docs + submit_ready_READY=false) |
+
+**成果物** (NinO-Admin-monorepo feat/cmd-094-post-pr-d-integration):
+- `docs/specs/specs/ssw-coe-export/final_gate_status.md` — 7 CI guard テスト全GREEN (53 tests on d3e5727)
+- `docs/specs/specs/ssw-coe-export/pr_e_candidate_manifest_pdf_quality.md` — PR-E候補4件 (draft ZIP / 人間向けエラー / sticky UI / F-093-005 manifest配線)
+- `docs/specs/specs/ssw-coe-export/final_export_verification_plan.md` — 殿+行政書士作業完了後の再exportPack検証手順
+- `docs/specs/specs/ssw-coe-export/ops_remaining_tasks.md` — submit_ready=true残作業8件 (multi-agent-shogun repo)
+**所要時間**: 33min (12:00→12:33。2サブタスク直列)
+**submit_ready_READY**: false — 殿管理5件 (G-006/G-010/HR-5/HR-6/HR-1) + evidence upload 3件 (FORM_1_3/1_3_BESSHI/PASS_CERT) が前提
 
 ### cmd_093: PR-D: PDF Quality Validation — 完了 11:40 🎉 PR-D_MERGE_READY=true
 
@@ -528,15 +731,15 @@ BLOCKER-004 / BLOCKER-006 / BLOCKER-007 / HR-4-PENDING / TB-001 / TB-004 / TB-00
 | エージェント | CLI / モデル | 状態 |
 |---|---|---|
 | 将軍 | claude / Opus | 稼働中 |
-| 家老 | claude / Opus | cmd_094 配陣中 12:00 |
+| 家老 | claude / Opus | idle (cmd_095 完了 15:27) |
 | 足軽1 | codex / gpt-5.5 | idle |
 | 足軽2 | codex / gpt-5.5 | idle |
 | 足軽3 | codex / gpt-5.5 | idle |
 | 足軽4 | codex / gpt-5.5 | idle |
-| 足軽5 | claude / Opus | idle |
+| 足軽5 | claude / Opus | idle (095b完了 14:35) |
 | 足軽6 | claude / Opus | ⚠️ 停滞(076a/078d 2度停滞歴・配陣回避) |
-| 足軽7 | claude / Opus | idle (093c完了 11:28) |
-| 軍師 | claude / Opus | idle (093d完了 11:38) |
+| 足軽7 | claude / Opus | idle (095a完了 15:01) |
+| 軍師 | claude / Opus | idle (095c完了 15:25) |
 
 ---
 
@@ -547,6 +750,7 @@ BLOCKER-004 / BLOCKER-006 / BLOCKER-007 / HR-4-PENDING / TB-001 / TB-004 / TB-00
 | fixture_correlation_id_hard_pin | 軍師 (cmd_079c) | ZIPフィクスチャのcorrelationId/SHA-256をテスト内にhard-pinし、fixture更新時の自動検証を実現するスキル |
 | manifest_normalized_set_comparison | 軍師 (cmd_081b) | manifest形状のregressionテストをSet<String>集合比較で実装。正規化キーでmessage/rootCause除外、i18n/wording変更に強いbar |
 | production_wiring_audit | 軍師 (cmd_093b) | テスト緑でもproduction callsite未配線/manifest空固定を検出するQCチェックリスト |
+| engineering_complete_vs_submit_ready_separation | 軍師 (cmd_094b) | Engineering完了とsubmit_ready=trueの分離を明示するゲート設計パターン |
 
 ---
 
@@ -658,3 +862,12 @@ BLOCKER-004 / BLOCKER-006 / BLOCKER-007 / HR-4-PENDING / TB-001 / TB-004 / TB-00
 - 2026-04-29 18:22 092a→092b unblock完了。軍師に clear_command で092b (QA-Scope + PR-C_MERGE_READY判定) 配陣
 - 2026-04-29 18:29 092b完了(軍師) 41テスト全GREEN(SKIPPED=0)。CI SUCCESS(run 25100882832, head=37d2a47)。Scope-Guard全項目クリア。4件テスト品質レビュー全PASS。AC全6項目PASS。PR-C_MERGE_READY=true(confirmed)
 - 2026-04-29 18:30 **cmd_092 全タスク完了** 🎉 PR-C Final Evidence Semantics Patch (3rd follow-up)。25min完遂(見積75min→67%短縮)。本日7/7 cmd完了。PR #23 = MERGE_READY (confirmed)、殿の最終マージ判断を待つ
+- 2026-04-30 12:00 cmd_094 受令。Post-PR-D Integration / submit_ready final gate prep。094a(足軽5 Dashboard+Ops)→094b(軍師 Final-Gate+PR-E+Verification+Verdict)直列配陣
+- 2026-04-30 12:13 094a完了(足軽5) commit 6ba7f71。dashboard更新+ops_remaining_tasks.md作成(8件)
+- 2026-04-30 12:38 094b完了(軍師) commit 5cba82e。Engineering Final Gate PASS(53テスト全GREEN)。submit_ready_READY=false(8残項目)。3 docs作成。PR-E候補4件整理
+- 2026-04-30 12:33 **cmd_094 全タスク完了** 🎉 Engineering Final Gate PASS。submit_ready_READY=false(殿手作業5+evidence upload 3が前提)。33min完遂。殿判断待ちに復帰
+- 2026-04-30 14:08 cmd_095 受令。PR-E: Partial Export and Human-Readable Blocking UX。095a(足軽7 BE Lead 1+2+4)∥095b(足軽5 FE Lead 3)並列→095c(軍師 QA Lead 5)直列配陣
+- 2026-04-30 14:35 095b完了(足軽5) commit f1d7773。BlockingEvidenceErrorPanel+4 FE tests。25min完遂
+- 2026-04-30 15:01 095a完了(足軽7) commit 20910a6。partial/strict export mode+HumanReadableErrorMapper+pdfValidationStatus。51テストGREEN。51min完遂
+- 2026-04-30 15:25 095c完了(軍師) commit 3076b7f+7e0755d。8テスト追加+PR #25起票+CI 61/61 GREEN。PR-E_MERGE_READY=true。submit_ready_READY=false
+- 2026-04-30 15:27 **cmd_095 全タスク完了** 🎉 PR-E_MERGE_READY=true。79min完遂。本日3/3 cmd完了。殿判断待ちに復帰
