@@ -1,6 +1,6 @@
 # 🏯 戦況ダッシ��ボード
 
-最終更新: 2026-05-10 10:15 (cmd_104 完了 — 全AC PASS、31/31テスト GREEN)
+最終更新: 2026-05-10 20:31 (cmd_105 PARTIAL_PASS — AC12 実機検証 BLOCKED, port 5433 殿対応要。doc commit 03ec1f5 push 済)
 
 ---
 
@@ -15,6 +15,14 @@
 ---
 
 ## 🚨 要対応
+
+### 🆕 cmd_105 AC12 実機検証 BLOCKED — port 5433 forwarding 未設定
+- BE 起動確認済み (actuator/health=UP) だが DB 接続不可
+- 127.0.0.1:5433 WSL2↔Windows port forwarding が未設定
+- **殿アクション**: port 5433 forwarding 設定後、exportPack DRAFT/STRICT 実機検証を再実施
+- コード変更は全完了 (6 commits, 41テスト GREEN)。AC12 のみ未達
+
+### ✅ ~~INFRA: 足軽/軍師 pane未起動~~ → **誤検知** (将軍確認: 全員 active 作業中、shutsujin 不要)
 
 ### ✅ ~~INFRA障害: 軍師 inbox_watcher 不在~~ → **解消** (軍師着手・完了確認 17:50)
 - 軍師 subtask_102r_a 完了 (9成果物刷新、17:50 JST)
@@ -95,6 +103,27 @@ evidenceBlockers 6件 + failedReports 4件は全て **HUMAN_ACTION_REQUIRED**:
 ---
 
 ## 📋 進行中cmd
+
+### cmd_105: Export Policy Separation — ⚠️ PARTIAL_PASS (AC12 BLOCKED, port 5433 殿対応要)
+
+**目標**: DRAFT_NOT_SUBMIT_READY と SUBMIT_READY の PDF 同梱ルールを分離
+**Spec**: `docs/specs/coe_export_policy_separation_cmd105.md`
+**QA Report**: `docs/specs/specs/ssw-coe-export/qa_report_cmd105.md`
+**ブランチ**: feat/cmd-105-export-policy-separation (7 commits, 03ec1f5 doc push 済)
+**Verdict**: PARTIAL_PASS — AC1-AC11/AC13 全PASS、AC12 実機検証 BLOCKED (port 5433)
+**テスト**: 41/41 GREEN (主要4クラス) / 全スイート 379 PASS
+
+| タスク | 担当 | 状態 |
+|---|---|---|
+| subtask_105a: Export Policy 分離 (51d5084) | 足軽5 | ✅ PASS |
+| subtask_105b: 回帰テスト 6件 (4ab5561) | 軍師 | ✅ PASS |
+| subtask_105c1: FORM_6_3 fix (0d66756) | 足軽6 | ✅ PASS |
+| subtask_105c2: FORM_1_4+1_5 fix (14a4203) | 足軽7 | ✅ PASS |
+| gunshi: CoeVisualCoordinateTest port (9eccbb6) | 軍師 | ✅ 15/15 |
+| subtask_105d: Phase 2 regression fix (995d9e9) | 軍師 | ✅ PASS |
+| AC12: 実機検証 (exportPack DRAFT/STRICT) | — | ⏳ port 5433 設定待ち |
+
+---
 
 ### cmd_104: COE PDF Visual Perfection — ✅ 完了 10:15 🎉 全AC PASS (31/31 GREEN, regression-test-first完遂)
 
