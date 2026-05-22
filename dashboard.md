@@ -1,6 +1,6 @@
 # 🏯 戦況ダッシ��ボード
 
-最終更新: 2026-05-10 20:31 (cmd_105 PARTIAL_PASS — AC12 実機検証 BLOCKED, port 5433 殿対応要。doc commit 03ec1f5 push 済)
+最終更新: 2026-05-22 16:33 (cmd_115 着手 — Codex夜勤成果査収 + PR #31 最終整流化)
 
 ---
 
@@ -8,19 +8,101 @@
 
 | 項目 | 値 |
 |------|-----|
-| 今日のFrog | _（未設定）_ |
-| ストリーク | 🔥 1日目 (最長: 3日) |
-| 今日の完了 | 1/1（cmd_104 PASS） |
+| 今日のFrog | subtask_113a — cmd_113 Spec+Defect分析 (軍師) ✅ DONE |
+| Frog状態 | 🐸 撃破！ |
+| ストリーク | 🔥 3日目 (最長: 3日) |
+| 今日の完了 | 2/2（cmd_112 PASS済、cmd_113 Phase0 DONE） |
 
 ---
 
 ## 🚨 要対応
 
-### 🆕 cmd_105 AC12 実機検証 BLOCKED — port 5433 forwarding 未設定
-- BE 起動確認済み (actuator/health=UP) だが DB 接続不可
-- 127.0.0.1:5433 WSL2↔Windows port forwarding が未設定
-- **殿アクション**: port 5433 forwarding 設定後、exportPack DRAFT/STRICT 実機検証を再実施
-- コード変更は全完了 (6 commits, 41テスト GREEN)。AC12 のみ未達
+### ✅ Decision Pack 全5ステップ完遂 (cmd_110 PASS, cmd_109 PASS昇格)
+
+| Step | 内容 | 状態 |
+|------|------|------|
+| 1 | B1解消 (nino.company id=4) | ✅ 殿 09:25 |
+| 2 | 旧BE 8080 kill + 新BE 8081 確認 | ✅ 足軽7 09:45 |
+| 3 | exportPack DRAFT 200 + STRICT 409 + PDF品質OK | ✅ 足軽7 09:45 |
+| 4 | 実機 PNG 22枚 + 3層 Visual Gate ボード | ✅ 足軽6 10:50 |
+| 5 | ブランチ統合 (auto-merge, 0 conflicts, 51/51 GREEN) | ✅ 足軽5 09:36 |
+
+**→ cmd_111 で PR 起票中 (足軽7)。殿は PR ページで Visual Gate 目視確認へ。**
+
+### 🚨 PR #31 殿目視確認待ち — cmd_113 FINAL PASS + cmd_114 PR整備完了
+- **[PR #31](https://github.com/system-orepa/NinO-Admin-monorepo/pull/31)** ⛔ MERGE は殿判定待ち
+- cmd_113 軍師 Final QA: **FINAL PASS** (12/12 GREEN + Visual QA PASS, D1-D6 全defect解消)
+- cmd_114 で PR description 整流化完了、CI 両方GREEN
+- **殿目視素材**: ローカル `server/artifacts/cmd_113/` (before_png 22枚, d3_visual, fixture, export ZIP)
+- PR description に defect 一覧・commit 対応表・D6 経緯・Visual QA verdict 全て記載済み
+
+**殿確認NG項目:**
+
+| Form | 不具合 |
+|------|--------|
+| FORM_1_5 | page 1/2 stray x 残存、浮遊テキスト (会社名/本人名/英字)、page 2 ほぼ白紙 |
+| FORM_1_4 | 男/女 両方丸囲み、有/無 両方丸囲み、radio 排他制御破損 |
+| FORM_6_3 | page 1 座標ずれ (氏名/職業/住所/電話/旅券/有効期限)、raw 0 表示、U残存 |
+
+**✅ cmd_112 完遂 (09:47):** Phase 0-7 全完了。23/23 GREEN + 実ZIP検証PASS。殿目視2nd round提示準備完了。
+
+**🚨 殿判断必要 (5件):**
+
+| ID | 問題 | 殿判断要 |
+|----|------|----------|
+| ~~**cmd113-D6**~~ | ✅解消 — ssw_employment_history.id=3 address1='西浦町', address2='大山25' 更新済み。全箇所「愛知県 蒲郡市 西浦町 大山25」正常表示。軍師Visual QA PASS | 完了 |
+| ~~**cmd113-D5**~~ | ✅ **殿裁定(5/18): 許容** — DRAFT で contract_period=null OK。Option B (commit 5d529b2) 最終仕様化。 | ✅解決済み |
+| **D5(cmd112)** | FORM_1_5 stray X — **裁定矛盾**: 2026-04-20 殿裁定「ISA官製背景content、差替禁止 (LD1=A)」 vs 2026-05-15 17:10 殿「stray x が残っている = NG」。どちらが有効か？ | X を消すべきか否か |
+| **D8(cmd112)** | FORM_1_4 男/女 radio — 実 ZIP (partial_pack 12) では再現不可 (テスト GREEN)。殿が見た PDF はどの版か？ | 再確認 or 対象外 |
+| **D11(cmd112)** | FORM_6_3 raw 0 — pdftotext で検出不可。殿が指摘した page/field の具体箇所は？ | 具体箇所特定 |
+| **DB** | company.comparison_regulation_exists 投入 — テストデータ仮設定(true)か実データか？ | 将軍承認で仮設定済み、殿確認要 |
+| **BE kill** | pane間process tree分離でashigaru/karoがkill不可 — 毎回将軍依頼(21:58/03:07/06:13)の構造問題 | 解決案: (a)daemon化 (b)mvn package+java jar (c)kill wrapper+capability |
+
+**cmd_112 完遂**: 12サブタスク全PASS (Phase 0-7)。詳細は ✅完了cmd セクション参照。
+
+---
+
+## 🔄 進行中
+
+### cmd_115 — Codex夜勤成果査収 + PR #31 最終整流化
+- **ETA**: 楽観 18:00 / 標準 21:00 / 悲観 翌朝
+- **Phase 0+1** (足軽5): 親レポ inventory + untracked 整理・commit・push 🔄配陣 16:33
+- **Phase 2** (足軽6): shogun リポ commit + push 🔄配陣 16:33
+- **Phase 3** (足軽7): PR #31 description 最終更新 ⏳ Phase 0+1 待ち
+- **Phase 4+5** (軍師): CI/Visual Gate 検証 + merge 可否 verdict ⏳ 全Phase待ち
+
+---
+
+### 🔴 cmd_107 — PR #30 merge 厳禁 (実ZIP false success 是正中)
+- **殿厳命: PR #30 merge 禁止。cmd_107 完遂まで。**
+- **殿追加下知 (14:18)**: 出力PDFの正確性が唯一の評価軸。悲観基準 (5/13 18:00) で配陣。速度との二択禁止。Visual Gate NG なら無制限差戻し。
+- **追加禁止**: (v)テストGREENだけでVisual Gate skip禁止、(vi)一部担当のみで全体合格扱い禁止
+- Root cause: `SswStaffReportService.java:1162` → P_TEMPLATE_FAMILY="SSW_LODGING" だが JRXML は "U" のみゲーティング
+
+| 担当 | subtask | 担当者 | 状態 | 結果 |
+|------|---------|--------|------|------|
+| 1 Real ZIP QA | 107a | 軍師 | ✅完了 13:51 | spec + RED 3件 + PR注釈 (b0265dc) |
+| 2 FORM_6_3 Routing | 107b | 足軽6 | ✅完了 14:15 | 6-3_03~08 printWhenExpression修正, 2 RED→GREEN |
+| 3 FORM_6_3 Page1 | 107c | 足軽7 | ✅完了 14:10 | geometry error 0, registry 33フィールド |
+| 4 FORM_1_5_MM | 107d | 足軽5 | ✅完了 16:59 | page 2 body content (年休+日付+確認文), 1 RED→GREEN |
+| 5 FORM_1_4 RegLock | 107e | 足軽7 | ✅完了 16:55 | 実ZIP 4新テスト GREEN, cmd_106改善保持 |
+| 6 Final QA | 107f | 軍師 | ✅**PASS** 17:05 | 53/53 GREEN, AC1-AC9全PASS, 禁止事項違反0 |
+| commit+push | 107g | 足軽6 | 🔄配陣 17:07 | 4 commits → push → PR#30 更新 |
+
+- **軍師 Final QA 結果**: PASS — 53/53 GREEN (CoeGeometry 24 + CoeVisual 15 + LeakGate 8 + ExportPackPdf 6)
+- **RED→GREEN**: 3件全解消 (107b: 2件, 107d: 1件)
+- **known issues**: F14-EXP-01 (LOW: experience_years "0") / VG-SYNTH-01 (INFO: after PNG synthetic)
+- **~~殿 Visual Gate 待ち~~**: ✅ DB接続復活 (192.168.150.1:5432)。cmd_109 で実ZIP再生成+PNG生成中。
+- **完遂判定**: 殿が before/after PNG 目視し全P0 hard blockers解消を承認すること
+
+### ~~cmd_106 Final QA: PARTIAL_PASS~~ → **false success 判明 → cmd_107 で是正中**
+
+### ✅ ~~INFRA: 足軽5/6/7 pane未起動~~ → **解消** (将軍介入 09:07、家老再配陣 09:10)
+
+### ✅ ~~cmd_105 AC12 実機検証 BLOCKED~~ → **解消** (cmd_109 で実機検証進行中)
+- ~~127.0.0.1:5433 WSL2↔Windows port forwarding が未設定~~
+- DB到達確認済み: 192.168.150.1:5432 accepting (将軍 nc/pg_isready 確認)
+- cmd_109 subtask_109d で exportPack DRAFT/STRICT 実機検証を実施中
 
 ### ✅ ~~INFRA: 足軽/軍師 pane未起動~~ → **誤検知** (将軍確認: 全員 active 作業中、shutsujin 不要)
 
@@ -71,7 +153,7 @@ evidenceBlockers 6件 + failedReports 4件は全て **HUMAN_ACTION_REQUIRED**:
 |---|---|---|
 | 1 | G-006 / HR-5 / HR-6: 殿+行政書士で手書き完成 | 公式Word(入管提供) + form_1_25 jrxml出力PDF入手 |
 | 2 | HR-1-SUPPORT: 委託証憑3点 原本準備 | オフライン準備 |
-| 3 | Evidence 3件 UI upload (FORM_1_3 / FORM_1_3_BESSHI / ACCOMMODATION_SKILL_PASS_CERTIFICATE) | BE起動 (local 127.0.0.1:5433)、evidence_upload_execution_board.md 手順参照 |
+| 3 | Evidence 3件 UI upload (FORM_1_3 / FORM_1_3_BESSHI / ACCOMMODATION_SKILL_PASS_CERTIFICATE) | BE起動 (192.168.150.1:5432)、evidence_upload_execution_board.md 手順参照 |
 | 4 | G-010: human_review_checklist.md 殿+担当署名 → commit | テンプレート作成済み (c08ae65) |
 | 5 | exportPack strict mode 再実行 → 7軸全GREEN確認 | final_strict_export_verification_plan.md Step 4+5 参照 |
 | 6 | 殿最終承認 → submit_ready=true 設定 → 入管提出 | Step 1-5 全完了 |
@@ -104,75 +186,47 @@ evidenceBlockers 6件 + failedReports 4件は全て **HUMAN_ACTION_REQUIRED**:
 
 ## 📋 進行中cmd
 
-### cmd_105: Export Policy Separation — ⚠️ PARTIAL_PASS (AC12 BLOCKED, port 5433 殿対応要)
-
-**目標**: DRAFT_NOT_SUBMIT_READY と SUBMIT_READY の PDF 同梱ルールを分離
-**Spec**: `docs/specs/coe_export_policy_separation_cmd105.md`
-**QA Report**: `docs/specs/specs/ssw-coe-export/qa_report_cmd105.md`
-**ブランチ**: feat/cmd-105-export-policy-separation (7 commits, 03ec1f5 doc push 済)
-**Verdict**: PARTIAL_PASS — AC1-AC11/AC13 全PASS、AC12 実機検証 BLOCKED (port 5433)
-**テスト**: 41/41 GREEN (主要4クラス) / 全スイート 379 PASS
-
-| タスク | 担当 | 状態 |
-|---|---|---|
-| subtask_105a: Export Policy 分離 (51d5084) | 足軽5 | ✅ PASS |
-| subtask_105b: 回帰テスト 6件 (4ab5561) | 軍師 | ✅ PASS |
-| subtask_105c1: FORM_6_3 fix (0d66756) | 足軽6 | ✅ PASS |
-| subtask_105c2: FORM_1_4+1_5 fix (14a4203) | 足軽7 | ✅ PASS |
-| gunshi: CoeVisualCoordinateTest port (9eccbb6) | 軍師 | ✅ 15/15 |
-| subtask_105d: Phase 2 regression fix (995d9e9) | 軍師 | ✅ PASS |
-| AC12: 実機検証 (exportPack DRAFT/STRICT) | — | ⏳ port 5433 設定待ち |
+_（進行中タスクなし — 殿目視待ち）_
 
 ---
 
-### cmd_104: COE PDF Visual Perfection — ✅ 完了 10:15 🎉 全AC PASS (31/31 GREEN, regression-test-first完遂)
+## ✅ 完了cmd
 
-**目標**: 実 ZIP 再生成後の COE 4 PDF を目視合格品質に到達させる (cmd_103 false success 是正)
-**Spec**: `docs/specs/coe_pdf_visual_perfection_cmd104.md`
-**ブランチ**: feat/cmd-104-coe-pdf-visual-perfection (5 commits: aa7641a→bc1cea8→ae4e40e→e7debee→e701c7a)
-**戦訓**: テスト緑 ≠ 実 PDF 品質合格。regression-test-first で真の欠陥検出を保証。
-**PR #27**: ⚠️ Visual QA FAILED 訂正注釈追記済 (merged 状態維持、fix-forward)
-**殿判断待ち**: branch merge + 実データ再エクスポート検証
+### cmd_114: cmd_113 成果 PR 整備 — **DONE** (2026-05-19 17:33)
+PR #31 description を cmd_109〜113 統合形式に全面書き換え。spec コミット (f798734) + CI 両方GREEN (reconciliation-guard + frontend-tests)。軍師 QC: 全9 AC PASS。[PR #31](https://github.com/system-orepa/NinO-Admin-monorepo/pull/31) 殿目視準備完了。
 
-| タスク | 担当 | 状態 |
-|---|---|---|
-| subtask_104a: Lead 1 Scope/PR | 家老 | ✅ 完了 (PR #27 訂正注釈) |
-| subtask_104b: Lead 2+3 PDFBox座標テスト+before PNG | 軍師 | ✅ 完了 (aa7641a) 14テスト中2 FAIL=期待通り |
-| subtask_104c: Lead 4 FORM_6_3 field binding+family切替 | 足軽6 | ✅ 完了 (bc1cea8) 8ページ修正+U-family抑制 |
-| subtask_104d: Lead 5 FORM_1_4 パラメータ分離+radio | 足軽7 | ✅ 完了 (ae4e40e) パラメータ分離+radio修正 |
-| subtask_104e: Lead 6 FORM_1_5 MM x除去+page2品質 | 足軽5 | ✅ 完了 (e7debee) floating var修正+page2品質確保 |
-| subtask_104f: Lead 2 Phase 2 Visual QA | 軍師 | ✅ 完了 10:15 (e701c7a) 31/31 GREEN + P_NAME overlap修正 |
+### cmd_113: Real Export Display Alignment — **FINAL PASS** (2026-05-18 11:20)
+partial_pack (13).zip 実PDF D1-D6 全9 defect 解消。12/12 GREEN + Visual QA PASS。D5 殿裁定(A)許容、D6 ssw_employment_history.id=3 address修正済み。commits: 4579a6e→c01732b (9件)。
 
-**修正サマリ**:
-- FORM_6_3: field binding 座標修正 + null/zero guard + P_TEMPLATE_FAMILY pages 3-8 U-family 抑制 + P_NAME overlap revert (y=178→192)
-- FORM_1_4: comparatorMonthly/Hourly firstNonNull() 削除 + F14_comparator_gender 新規 + Parameter1 tristate + 所属機関名修正
-- FORM_1_5 MM: page 1 blank zone 移動 + page 2 ヘッダー直下移動 + stray x = ISA 公式コンテンツ確認
-- regression-test-first: CoeVisualCoordinateTest 2 FAIL → 0 FAIL 完遂
+### cmd_112: Visual Gate FAIL 是正 — **PASS** (2026-05-16 09:47)
+殿 Visual Gate FAIL (5/15 17:10) → Phase 0-7 全完遂。23/23 ALL GREEN + 実ZIP検証PASS (45.7MB, 30files)。D6 441/432chars, D7 1723/1714chars, D10 xMin=360, D9/D12修正確認済み。残存BLOCKED: D5(殿裁定衝突)/D8(未再現)/D11(検出不可)。殿目視2nd round待ち。🔥ストリーク3日目。
 
----
+### cmd_111: 統合 PR 起票 — DONE (2026-05-15 16:41)
+[PR #31](https://github.com/system-orepa/NinO-Admin-monorepo/pull/31) OPEN, CI 両方GREEN (reconciliation-guard + frontend-tests)。MERGE禁止警告付き。
 
-### cmd_103: COE PDF Current-Data Perfection — ✅ 完了 15:45 🎉 全 AC 達成 (軍師独立 QA PASS) ⚠️ false success (cmd_104 で是正中)
+### cmd_110: Decision Pack Step 2-5 — PASS (2026-05-15 12:46)
+旧BE kill + exportPack実機DRAFT/STRICT + 実機PNG 22枚 + ブランチ統合。cmd_109 CONDITIONAL_PASS→PASS昇格。
 
-**目標**: COE 関連 4 PDF (FORM_6_3/1_4/1_5/1_2) を現在 DB データのみで完璧化
-**Spec**: `docs/specs/specs/ssw-coe-export/coe_pdf_current_data_perfect.md`
-**ブランチ**: feat/cmd-103-coe-pdf-perfection (6 commits, main 未 merge)
-**QA**: qa_report.md — Overall Verdict PASS, LeakGate 8/8 GREEN, AC1 軍師独立検証 PASS
+### cmd_109: DB到達解除 3戦線同時進軍 — PASS (2026-05-15 12:46)
+DB接続復活 → cmd_108 残RED全GREEN + cmd_107 Visual Gate PNG + cmd_105 AC12実機検証。57/57 GREEN。
 
-| タスク | 担当 | 状態 |
-|---|---|---|
-| subtask_103a: Lead 1+4 Domain Java | 足軽5 | ✅ 完了 11:42 (7f43eb6) |
-| subtask_103b: Lead 2a JRXML 6_3+1_4 | 足軽6 | ✅ 完了 11:45 (d935e79) |
-| subtask_103c: Lead 2b JRXML 1_5+1_2 | 足軽7 | ✅ 完了 12:05 (69250e0) |
-| subtask_103d: Lead 3 PDF QA+LeakGate | 軍師 | ✅ 完了 14:08 (6c17fc2) |
-| subtask_103e: FORM_6_3 TemplateFamily fix | 足軽6 | ✅ 完了 15:05 (dfc1438) |
-| subtask_103f: 103e 独立 QA (AC1 最終検証) | 軍師 | ✅ 完了 15:45 (0a6041a) |
+### cmd_108: PDF Overlay Geometry Stabilization — PASS (via cmd_109/110)
+targetBox/actualBbox/dx/dy 機械証明。7サブタスク完了、CoeOverlayGeometryTest 10/10 GREEN。
 
-**修正サマリ**:
-- FORM_6_3: テンプレートファミリー条件付きレンダリング + field binding 修正 (patternExpression 除去 + null guard)
-- FORM_1_4: radio/丸囲み排他制御 + comparator/報酬 null guard (0円表示解消)
-- FORM_1_5: 17国テンプレートの重複背景画像削除 (top-margin leak + 空白ページ根本解消)
-- FORM_1_2: COE ZIP 除外ゲート + P_BUREAU_NAME null guard
-- ACTION_SHEET: PDF品質エラー vs 不足データを別カテゴリ分離
+### cmd_107: 実ZIP P0 Geometry Completion — PASS (53/53 GREEN)
+軍師 Final QA PASS。PR #30 ⛔MERGE禁止 (殿検分待ち)。
+
+### cmd_106: PDF Mark/Text Geometry Perfection — PARTIAL_PASS → cmd_107 で是正
+45/45 GREEN。PR #30。残: FORM_1_16 trailing blank, FORM_1_11 visual inspection。
+
+### cmd_105: Export Policy Separation — PASS (via cmd_109)
+DRAFT/SUBMIT_READY 分離。41/41 GREEN。feat/cmd-105 → feat/cmd-108 に統合済み。
+
+### cmd_104: COE PDF Visual Perfection — PASS (31/31 GREEN, regression-test-first完遂)
+cmd_103 false success 是正。PR #28。
+
+### cmd_103: COE PDF Current-Data Perfection — PASS (軍師独立QA)
+FORM_6_3/1_4/1_5/1_2 現データ完璧化。PR #27 merged。
 - スキル候補: jrxml-detail-band-background-duplicate-check (軍師+足軽7号)
 - **殿判断待ち**: branch merge + BE 起動実データ検証
 
